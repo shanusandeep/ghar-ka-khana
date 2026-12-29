@@ -20,6 +20,12 @@ BUILD_FOLDER="dist"
 SSH_SOCKET_DIR="$(mktemp -d /tmp/gkk-ssh.XXXXXX)"
 SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o ControlPath=$SSH_SOCKET_DIR/s -o ControlPersist=300"
 
+# Same server as lightsandstory, so use its deploy key when present. Otherwise ssh asks for the password.
+SSH_KEY="${SSH_KEY:-$HOME/.ssh/lightsandstory_deploy}"
+if [ -f "$SSH_KEY" ]; then
+    SSH_OPTS="$SSH_OPTS -i $SSH_KEY"
+fi
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -113,6 +119,26 @@ create_backup() {
     print_success "Backup saved and checked: $BACKUP_FILE"
 }
 
+# Upload the build, retrying if the connection drops
+upload() {
+    for attempt in 1 2 3; do
+        if rsync -avz -e "ssh $SSH_OPTS" \
+            --exclude='/backup' \
+            --exclude='/.well-known' \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.env*' \
+            --exclude='*.sh' \
+            "$@" "$BUILD_FOLDER/" "$USERNAME@$SERVER:$REMOTE_PATH/"; then
+            return 0
+        fi
+        print_warning "Upload attempt $attempt failed"
+        sleep 3
+    done
+    print_error "Upload failed. To roll back, on the server run: tar -xzf $BACKUP_FILE -C $REMOTE_PATH"
+    exit 1
+}
+
 # Function to deploy to server
 deploy_to_server() {
     print_status "Deploying to server..."
@@ -122,15 +148,11 @@ deploy_to_server() {
     # MUST be transferred. Earlier versions of this script excluded *.js, which
     # silently broke production (nginx fell back to index.html, MIME error in
     # the browser). Keep these excludes scoped to obvious source/meta files only.
-    rsync -avz --delete -e "ssh $SSH_OPTS" \
-        --exclude='/backup' \
-        --exclude='/.well-known' \
-        --exclude='.git' \
-        --exclude='node_modules' \
-        --exclude='.env*' \
-        --exclude='*.sh' \
-        $BUILD_FOLDER/ $USERNAME@$SERVER:$REMOTE_PATH/
-    
+    # New files go up first and index.html switches over last, so a dropped
+    # connection never leaves visitors on a page whose files are missing.
+    upload --exclude='/index.html'
+    upload --delete
+
     print_success "Files uploaded to server"
     
     # Set proper permissions
