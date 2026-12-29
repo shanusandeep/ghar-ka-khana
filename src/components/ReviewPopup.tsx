@@ -28,7 +28,7 @@ const ReviewPopup = ({ isOpen, review, onClose }: ReviewPopupProps) => {
             key={star}
             className={`w-5 h-5 ${
               star <= rating
-                ? 'text-yellow-400 fill-current'
+                ? 'text-haldi fill-current'
                 : 'text-gray-300'
             }`}
           />
@@ -175,12 +175,12 @@ const ReviewPopup = ({ isOpen, review, onClose }: ReviewPopupProps) => {
           <div className="flex items-start justify-between mb-6">
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
-                <User className="w-6 h-6 text-gray-500" />
-                <h3 className="text-2xl font-bold text-gray-900">{review.full_name}</h3>
+                <User className="w-6 h-6 text-ink/70" />
+                <h3 className="text-2xl font-bold text-ink">{review.full_name}</h3>
               </div>
               {renderStars(review.rating)}
             </div>
-            <div className="flex items-center space-x-2 text-gray-500">
+            <div className="flex items-center space-x-2 text-ink/70">
               <Calendar className="w-5 h-5" />
               <span className="text-lg">{formatDate(review.created_at)}</span>
             </div>
@@ -190,8 +190,8 @@ const ReviewPopup = ({ isOpen, review, onClose }: ReviewPopupProps) => {
           {review.review_menu_items && review.review_menu_items.length > 0 && (
             <div className="mb-6">
               <div className="flex items-center space-x-2 mb-4">
-                <Utensils className="w-5 h-5 text-orange-500" />
-                <span className="text-lg font-medium text-gray-700">
+                <Utensils className="w-5 h-5 text-rani" />
+                <span className="text-lg font-medium text-ink/80">
                   {review.review_menu_items.length} item{review.review_menu_items.length !== 1 ? 's' : ''} reviewed:
                 </span>
               </div>
@@ -199,7 +199,7 @@ const ReviewPopup = ({ isOpen, review, onClose }: ReviewPopupProps) => {
                 {review.review_menu_items.map((reviewMenuItem) => {
                   const item = reviewMenuItem.menu_items
                   return (
-                    <div key={reviewMenuItem.id} className="flex flex-col items-center space-y-2 p-4 bg-gray-50 rounded-lg">
+                    <div key={reviewMenuItem.id} className="flex flex-col items-center space-y-2 p-4 bg-ink/5 rounded-lg">
                       <img
                         src={getItemImage(item)}
                         alt={item.name}
@@ -208,7 +208,7 @@ const ReviewPopup = ({ isOpen, review, onClose }: ReviewPopupProps) => {
                           (e.target as HTMLImageElement).src = "/images/image-coming-soon.png"
                         }}
                       />
-                      <span className="text-sm font-medium text-gray-900 text-center">{item.name}</span>
+                      <span className="text-sm font-medium text-ink text-center">{item.name}</span>
                     </div>
                   )
                 })}
@@ -218,15 +218,15 @@ const ReviewPopup = ({ isOpen, review, onClose }: ReviewPopupProps) => {
           
           {/* Review Text */}
           <div className="mb-6">
-            <h4 className="text-lg font-semibold text-gray-800 mb-3">Review</h4>
-            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-lg">
+            <h4 className="text-lg font-semibold text-ink mb-3">Review</h4>
+            <p className="text-ink/80 leading-relaxed whitespace-pre-wrap text-lg">
               {review.review_text}
             </p>
           </div>
 
           {/* Footer */}
           <div className="border-t pt-4 text-center">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-ink/70">
               Thank you for sharing your experience with us!
             </p>
           </div>

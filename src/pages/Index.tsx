@@ -1,6 +1,4 @@
-import { useState, useRef } from "react";
-import { Phone, Mail, ChefHat, Settings, MapPin, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
 import ContactSection from "@/components/ContactSection";
 import HeroSection from "@/components/HeroSection";
 import CategoryCard from "@/components/CategoryCard";
@@ -8,15 +6,15 @@ import HorizontalReviews from "@/components/HorizontalReviews";
 import { GlobalSearchButton } from "@/components/GlobalSearchButton";
 import HamburgerMenu from "@/components/HamburgerMenu";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import SiteFooter from "@/components/SiteFooter";
+import { MENU_CATEGORIES } from "@/lib/menuCategories";
 import PageHeader from "@/components/PageHeader";
 import { Helmet } from "react-helmet";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
 const Index = () => {
   const [activeSection, setActiveSection] = useState("menu");
   const contactSectionRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
   const { user } = useAuth();
 
   const scrollToContact = () => {
@@ -36,45 +34,14 @@ const Index = () => {
     }, 100);
   };
 
-  const categories = [
-    {
-      category: "Starter Items",
-      icon: "🥗",
-      description: "Delicious appetizers to start your meal",
-      route: "/starter-items",
-      gradient: "from-green-500 to-emerald-600"
-    },
-    {
-      category: "Main Course",
-      icon: "🍛",
-      description: "Hearty main dishes with authentic flavors",
-      route: "/main-course",
-      gradient: "from-orange-500 to-red-600"
-    },
-    {
-      category: "Breads",
-      icon: "🫓",
-      description: "Freshly made traditional breads",
-      route: "/breads",
-      gradient: "from-amber-500 to-yellow-600"
-    },
-    {
-      category: "Rice",
-      icon: "🍚",
-      description: "Fragrant rice dishes and biryanis",
-      route: "/rice",
-      gradient: "from-blue-500 to-indigo-600"
-    },
-    {
-      category: "Dessert",
-      icon: "🍮",
-      description: "Sweet treats to end your meal perfectly",
-      route: "/dessert",
-      gradient: "from-pink-500 to-purple-600"
-    }
-  ];
-
   // Structured data for Google Rich Results
+  // The contact panel replaces the menu higher up the page, so bring it into view
+  useEffect(() => {
+    if (activeSection === "contact") {
+      contactSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [activeSection]);
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -119,257 +86,102 @@ const Index = () => {
         </script>
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50">
-        {/* Navigation */}
-        <header className="sticky top-0 z-50">
-          <PageHeader 
-            title="Ghar Ka Khana"
-            subtitle="Delicious Home Catering"
-            activeSection={activeSection}
-            onMenuClick={scrollToMenu}
-          />
-        </header>
-
-        {/* Hero Section */}
+      <div className="min-h-screen bg-white text-ink">
+        <PageHeader activeSection={activeSection} onMenuClick={scrollToMenu} />
         <HeroSection />
 
-        {/* Main Content */}
-        <main className="container mx-auto px-4 py-8" role="main">
-          {/* Customer Reviews Section - Moved to top */}
-          <HorizontalReviews />
-
+        <main>
           {activeSection === "menu" && (
             <section aria-labelledby="menu-heading">
-              <div className="text-center mb-12">
-                <h2 id="menu-heading" className="text-4xl font-bold text-gray-900 mb-4">Our Menu Categories</h2>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  Explore our delicious categories of authentic homestyle cooking. Click on any category to see the full menu and prices.
+              <div className="container py-14 md:py-20">
+                <h2 id="menu-heading" className="poster scroll-mt-28 text-6xl md:text-8xl">
+                  What would you like to eat?
+                </h2>
+                <p className="mt-4 max-w-[46ch] text-xl leading-snug text-ink/80">
+                  Pick a category to see every dish with prices.
                 </p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16" role="list">
-                {categories.map((category) => (
-                  <div key={category.category} role="listitem">
-                    <CategoryCard
-                      category={category.category}
-                      icon={category.icon}
-                      description={category.description}
-                      route={category.route}
-                      gradient={category.gradient}
-                    />
-                  </div>
+              <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6">
+                {MENU_CATEGORIES.map((category, i) => (
+                  <li
+                    key={category.name}
+                    className={i < 2 ? "lg:col-span-3" : i === 4 ? "md:col-span-2" : "lg:col-span-2"}
+                  >
+                    <CategoryCard category={category} wide={i < 2} />
+                  </li>
                 ))}
-              </div>
-
-              {/* Party/Catering Orders Section */}
-              <section aria-labelledby="catering-heading" className="mt-16 mb-16">
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border border-green-200">
-                  <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full mb-4">
-                      <span className="text-2xl">🎉</span>
-                    </div>
-                    <h3 id="catering-heading" className="text-3xl font-bold text-gray-900 mb-4">
-                      Party & Catering Orders
-                    </h3>
-                    <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                      Planning a special event? We provide delicious catering services for parties, 
-                      celebrations, and gatherings. Contact us to discuss your requirements!
-                    </p>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <div className="text-center p-4 bg-white rounded-lg shadow-sm">
-                      <div className="text-3xl mb-2">🎂</div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Birthday Parties</h4>
-                      <p className="text-sm text-gray-600">Make celebrations memorable with our authentic flavors</p>
-                    </div>
-                    <div className="text-center p-4 bg-white rounded-lg shadow-sm">
-                      <div className="text-3xl mb-2">💒</div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Wedding Events</h4>
-                      <p className="text-sm text-gray-600">Traditional dishes for your special day</p>
-                    </div>
-                    <div className="text-center p-4 bg-white rounded-lg shadow-sm">
-                      <div className="text-3xl mb-2">🏢</div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Corporate Events</h4>
-                      <p className="text-sm text-gray-600">Professional catering for business gatherings</p>
-                    </div>
-                  </div>
-                  
-                  <div className="text-center">
-                    <Button
-                      onClick={() => window.open("https://wa.me/12017131850?text=Hi! I'm interested in party/catering services. Could you please provide more details?", "_blank")}
-                      size="lg"
-                      className="bg-green-500 hover:bg-green-600 text-white px-8 py-4 text-lg rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center gap-2 mx-auto"
-                    >
-                      <Phone className="w-5 h-5" />
-                      Contact for Catering
-                    </Button>
-                    <p className="text-sm text-gray-500 mt-3">
-                      Click to message us on WhatsApp for custom catering quotes
-                    </p>
-                  </div>
-                </div>
-              </section>
-
-
-              {/* Call to Action */}
-              <section aria-labelledby="cta-heading" className="mt-16 text-center bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl p-8 text-white">
-                <h3 id="cta-heading" className="text-2xl font-bold mb-4">Ready to Order?</h3>
-                <p className="text-lg mb-6 opacity-90">
-                  Contact us via WhatsApp or email to place your order today!
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button
-                    onClick={() => window.open("https://wa.me/12017131850", "_blank")}
-                    variant="secondary"
-                    className="bg-white text-orange-600 hover:bg-orange-50"
-                    aria-label="Order via WhatsApp"
-                  >
-                    <Phone className="w-4 h-4 mr-2" aria-hidden="true" />
-                    Order via WhatsApp
-                  </Button>
-                  <Button
-                    onClick={() => setActiveSection("contact")}
-                    variant="outline"
-                    className="bg-green-500 hover:bg-green-600 text-white border-green-500"
-                    aria-label="Contact Us"
-                  >
-                    <Mail className="w-4 h-4 mr-2" aria-hidden="true" />
-                    Contact Us
-                  </Button>
-                </div>
-              </section>
+              </ul>
             </section>
           )}
 
           {activeSection === "contact" && (
-            <div ref={contactSectionRef}>
+            <div ref={contactSectionRef} className="scroll-mt-20">
               <ContactSection />
             </div>
           )}
+
+          <HorizontalReviews />
+
+          {activeSection === "menu" && (
+            <section aria-labelledby="catering-heading" className="overflow-hidden bg-haldi text-ink">
+              <div className="container grid gap-10 pt-16 md:pt-24 lg:grid-cols-2 lg:gap-16">
+                <div>
+                  <h2 id="catering-heading" className="poster text-6xl md:text-8xl">
+                    Party and catering orders
+                  </h2>
+                  <p className="mt-5 max-w-[42ch] text-xl leading-snug">
+                    Planning a special event? We cater parties, celebrations and gatherings.
+                    Message us with your requirements for a custom quote.
+                  </p>
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <a
+                      href={`https://wa.me/12017131850?text=${encodeURIComponent(
+                        "Hi! I'm interested in party/catering services. Could you please provide more details?",
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-ink"
+                    >
+                      Get a catering quote
+                    </a>
+                    <button onClick={() => setActiveSection("contact")} className="btn btn-line">
+                      Contact us
+                    </button>
+                  </div>
+                </div>
+
+                <dl className="self-end">
+                  {[
+                    ["Birthday parties", "Make celebrations memorable with our authentic flavors"],
+                    ["Wedding events", "Traditional dishes for your special day"],
+                    ["Corporate events", "Professional catering for business gatherings"],
+                  ].map(([title, text]) => (
+                    <div key={title} className="border-t-2 border-ink py-5">
+                      <dt className="text-2xl font-bold leading-tight md:text-3xl">{title}</dt>
+                      <dd className="mt-1 text-lg leading-snug">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              {/* The spread: a table edge running off both sides */}
+              <div className="mt-14 flex items-end justify-center" aria-hidden="true">
+                {["dal-makhni", "chicken-biryani", "chhole-bhature", "gajar-ka-halwa"].map((d, i) => (
+                  <img
+                    key={d}
+                    src={`/images/dishes/${d}.webp`}
+                    alt=""
+                    loading="lazy"
+                    className={`plate w-[46vw] max-w-none shrink-0 translate-y-[18%] md:w-[29vw] ${i ? "-ml-[3vw]" : ""}`}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
         </main>
 
-        {/* Footer */}
-        <footer className="bg-white border-t border-orange-100 py-12">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-              {/* Brand Section */}
-              <div className="md:col-span-2">
-                <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full flex items-center justify-center">
-                    <span className="text-white font-bold text-xl">G</span>
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-xl text-gray-900">Ghar Ka Khana</h3>
-                    <p className="text-sm text-orange-600">Delicious Home Catering</p>
-                  </div>
-                </div>
-                <p className="text-gray-600 mb-4 max-w-md">
-                  Experience the warmth of traditional Indian cuisine made with love, fresh ingredients, and time-honored recipes.
-                </p>
-                <div className="flex space-x-4">
-                  <Button
-                    onClick={() => window.open("https://wa.me/12017131850", "_blank")}
-                    size="sm"
-                    className="bg-green-500 hover:bg-green-600 text-white"
-                  >
-                    <Phone className="w-4 h-4 mr-2" />
-                    WhatsApp
-                  </Button>
-                  <Button
-                    onClick={() => window.open("tel:+12017131850", "_blank")}
-                    size="sm"
-                    variant="outline"
-                    className="border-orange-200 text-orange-600 hover:bg-orange-50"
-                  >
-                    <Phone className="w-4 h-4 mr-2" />
-                    Call Us
-                  </Button>
-                </div>
-              </div>
-
-              {/* Quick Links */}
-              <div>
-                <h4 className="font-semibold text-gray-900 mb-4">Quick Links</h4>
-                <ul className="space-y-2">
-                  <li>
-                    <button
-                      onClick={() => setActiveSection("menu")}
-                      className="text-gray-600 hover:text-orange-500 transition-colors"
-                    >
-                      Menu Categories
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => navigate("/todays-menu")}
-                      className="text-gray-600 hover:text-orange-500 transition-colors flex items-center gap-1"
-                    >
-                      Today's Menu
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => navigate("/recipe-finder")}
-                      className="text-gray-600 hover:text-orange-500 transition-colors"
-                    >
-                      Recipe Finder
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => navigate("/about-us")}
-                      className="text-gray-600 hover:text-orange-500 transition-colors"
-                    >
-                      About Us
-                    </button>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Contact Info */}
-              <div>
-                <h4 className="font-semibold text-gray-900 mb-4">Contact Info</h4>
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Phone className="w-4 h-4 text-orange-500" />
-                    <span className="text-gray-600">(201) 713-1850</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Mail className="w-4 h-4 text-orange-500" />
-                    <span className="text-gray-600">info@gharkakhana.com</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <MapPin className="w-4 h-4 text-orange-500" />
-                    <span className="text-gray-600">Glen Allen, VA</span>
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <button
-                    onClick={() => navigate("/about-us")}
-                    className="text-orange-600 hover:text-orange-700 font-medium text-sm"
-                  >
-                    View full contact details →
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Section */}
-            <div className="border-t border-orange-100 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-              <p className="text-gray-500 text-sm">
-                © 2024 Ghar Ka Khana. All rights reserved.
-              </p>
-              <div className="flex space-x-4 mt-4 md:mt-0">
-                <span className="text-gray-500 text-sm">Made with ❤️ for authentic taste</span>
-              </div>
-            </div>
-          </div>
-        </footer>
-
-        {/* Floating WhatsApp Button */}
-        <FloatingWhatsApp />
-
+        <SiteFooter onMenuClick={scrollToMenu} />
+        <FloatingWhatsApp revealOnScroll />
       </div>
     </>
   );

@@ -12,16 +12,27 @@ export default {
 	theme: {
 		container: {
 			center: true,
-			padding: '2rem',
+			padding: { DEFAULT: '1.25rem', md: '2.5rem' },
 			screens: {
-				'2xl': '1200px'
+				'2xl': '1400px'
 			}
 		},
 		extend: {
 			screens: {
 				'xs': '475px',
 			},
+			fontFamily: {
+				sans: ['Anek Latin', 'Anek Devanagari', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				hindi: ['Anek Devanagari', 'Anek Latin', 'sans-serif'],
+			},
 			colors: {
+				// Spice palette: one colour per menu category (see src/lib/menuCategories.ts)
+				ink: 'hsl(var(--ink) / <alpha-value>)',
+				haldi: 'hsl(var(--haldi) / <alpha-value>)',
+				mirch: 'hsl(var(--mirch) / <alpha-value>)',
+				pudina: 'hsl(var(--pudina) / <alpha-value>)',
+				neel: 'hsl(var(--neel) / <alpha-value>)',
+				rani: 'hsl(var(--rani) / <alpha-value>)',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

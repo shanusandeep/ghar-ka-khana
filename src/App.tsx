@@ -27,13 +27,9 @@ const AppContent = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-amber-50">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-white font-bold text-2xl">G</span>
-          </div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
+      <div role="status" className="flex min-h-screen items-center justify-center bg-haldi text-ink">
+        <p className="poster text-5xl">Ghar Ka Khana</p>
+        <span className="sr-only">Loading...</span>
       </div>
     );
   }

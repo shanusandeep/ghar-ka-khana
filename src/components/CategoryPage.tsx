@@ -1,24 +1,20 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Leaf, Beef, Egg, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "react-router-dom";
 import MenuSection from "@/components/MenuSection";
-import { GlobalSearchButton } from "@/components/GlobalSearchButton";
+import PageHeader from "@/components/PageHeader";
+import PageBand from "@/components/PageBand";
+import SiteFooter from "@/components/SiteFooter";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { findCategory } from "@/lib/menuCategories";
 import { menuItemsApi } from "@/services/api";
 import { MenuItem } from "@/config/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
 
 interface CategoryPageProps {
   categoryName: string;
-  bgGradient?: string;
 }
 
-const CategoryPage = ({ categoryName, bgGradient = "from-orange-50 to-amber-50" }: CategoryPageProps) => {
-  const navigate = useNavigate();
+const CategoryPage = ({ categoryName }: CategoryPageProps) => {
   const { toast } = useToast();
-  const { user } = useAuth();
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [dietFilter, setDietFilter] = useState<'all' | 'veg' | 'egg' | 'non-veg'>('all');
@@ -434,120 +430,74 @@ const CategoryPage = ({ categoryName, bgGradient = "from-orange-50 to-amber-50" 
     return undefined;
   };
 
-  if (loading) {
-    return (
-      <div className={`min-h-screen bg-gradient-to-br ${bgGradient}`}>
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-lg text-gray-600">Loading {categoryName}...</div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const category = findCategory(categoryName);
+  const filteredItems = getFilteredItems();
+  const filters: { key: typeof dietFilter; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'veg', label: 'Veg' },
+    { key: 'egg', label: 'Egg' },
+    { key: 'non-veg', label: 'Non-veg' },
+  ];
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br ${bgGradient}`}>
-      <div className="container mx-auto px-4 py-4 sm:py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4 sm:mb-8">
-          <Button
-            onClick={() => navigate("/")}
-            variant="outline"
-            size="sm"
-            className="text-sm"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
-            <span className="hidden sm:inline">Back to Menu</span>
-            <span className="sm:hidden">Back</span>
-          </Button>
-          
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Global Search */}
-            <GlobalSearchButton />
-            
-            {/* Admin link - only show if user is logged in */}
-            {user && (
-              <Button
-                onClick={() => navigate("/admin")}
-                variant="outline"
-                size="sm"
-                className="border-orange-200 text-orange-600 hover:bg-orange-50"
-              >
-                <Settings className="w-4 h-4" />
-                <span className="hidden sm:inline ml-2">Admin</span>
-              </Button>
-            )}
-          </div>
+    <div className="min-h-screen bg-white text-ink">
+      <PageHeader showBackButton backTo="/" activeSection="menu" />
+      <PageBand
+        title={category?.label ?? categoryName}
+        hindi={category?.hindi}
+        surface={category?.surface ?? "bg-haldi text-ink"}
+        image={category?.tile.image}
+        imageAlt={category?.tile.name}
+      >
+        {category?.description}
+      </PageBand>
+
+      <main className="container min-h-[50vh] py-8 md:py-10">
+        <div className="mb-8 flex flex-wrap gap-2 md:mb-10" role="group" aria-label="Filter by diet">
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setDietFilter(f.key)}
+              aria-pressed={dietFilter === f.key}
+              className={`focus-ring h-11 rounded-lg px-5 text-lg font-semibold transition-colors ${
+                dietFilter === f.key ? "bg-ink text-white" : "bg-ink/[0.07] hover:bg-ink/[0.14]"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
-        {/* Diet Filter - Moved to separate section for better mobile layout */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-            <span className="text-sm font-medium text-gray-700">Filter:</span>
-            <div className="flex flex-wrap gap-2">
-              <Badge
-                variant={dietFilter === 'all' ? 'default' : 'outline'}
-                className="cursor-pointer hover:bg-gray-100 px-3 py-1 text-xs sm:text-sm"
-                onClick={() => setDietFilter('all')}
-              >
-                All
-              </Badge>
-              <Badge
-                variant={dietFilter === 'veg' ? 'default' : 'outline'}
-                className="cursor-pointer hover:bg-green-100 px-3 py-1 bg-green-50 text-green-700 border-green-200 text-xs sm:text-sm"
-                onClick={() => setDietFilter('veg')}
-              >
-                <Leaf className="w-3 h-3 mr-1" />
-                Veg
-              </Badge>
-              <Badge
-                variant={dietFilter === 'egg' ? 'default' : 'outline'}
-                className="cursor-pointer hover:bg-yellow-100 px-3 py-1 bg-yellow-50 text-yellow-700 border-yellow-200 text-xs sm:text-sm"
-                onClick={() => setDietFilter('egg')}
-              >
-                <Egg className="w-3 h-3 mr-1" />
-                Egg
-              </Badge>
-              <Badge
-                variant={dietFilter === 'non-veg' ? 'default' : 'outline'}
-                className="cursor-pointer hover:bg-red-100 px-3 py-1 bg-red-50 text-red-700 border-red-200 text-xs sm:text-sm"
-                onClick={() => setDietFilter('non-veg')}
-              >
-                <Beef className="w-3 h-3 mr-1" />
-                Non-Veg
-              </Badge>
-            </div>
+        {loading ? (
+          <div role="status" className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <span className="sr-only">Loading {categoryName}...</span>
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="aspect-[5/4] animate-pulse rounded-lg bg-ink/10" />
+            ))}
           </div>
-        </div>
-        
-        {menuItems.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="text-lg text-gray-600 mb-4">
-              No items available in {categoryName} category
-            </div>
-            <p className="text-sm text-gray-500">
-              Items may be temporarily unavailable or this category needs to be populated.
+        ) : menuItems.length === 0 ? (
+          <div className="py-12">
+            <h2 className="text-3xl font-bold">Nothing listed here right now</h2>
+            <p className="mt-2 max-w-[50ch] text-lg text-ink/75">
+              These dishes may be temporarily unavailable. Message us on WhatsApp and we'll tell you what we can make.
             </p>
           </div>
-        ) : getFilteredItems().length === 0 ? (
-          <div className="text-center py-12">
-            <div className="text-lg text-gray-600 mb-4">
-              No {dietFilter === 'veg' ? 'vegetarian' : dietFilter === 'egg' ? 'egg-based' : 'non-vegetarian'} items found in {categoryName}
-            </div>
-            <p className="text-sm text-gray-500">
-              Try selecting a different filter option.
-            </p>
+        ) : filteredItems.length === 0 ? (
+          <div className="py-12">
+            <h2 className="text-3xl font-bold">
+              No {dietFilter === 'veg' ? 'vegetarian' : dietFilter === 'egg' ? 'egg' : 'non-vegetarian'} dishes here
+            </h2>
+            <p className="mt-2 text-lg text-ink/75">Try a different filter.</p>
           </div>
         ) : (
-          <MenuSection 
-            category={categoryName} 
-            items={formatItemsForDisplay(getFilteredItems())} 
-          />
+          <MenuSection category={categoryName} items={formatItemsForDisplay(filteredItems)} />
         )}
-      </div>
+      </main>
+
+      <SiteFooter />
+      <FloatingWhatsApp />
     </div>
   );
 };
 
-export default CategoryPage; 
+export default CategoryPage;

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, ChefHat } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 
 const LoginForm = () => {
   const [email, setEmail] = useState('')
@@ -32,16 +32,11 @@ const LoginForm = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-amber-50 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full flex items-center justify-center">
-              <ChefHat className="w-8 h-8 text-white" />
-            </div>
-          </div>
-          <CardTitle className="text-2xl font-bold">Ghar Ka Khana</CardTitle>
-          <CardDescription>Admin Login</CardDescription>
+    <div className="min-h-screen flex items-center justify-center bg-haldi p-4">
+      <Card className="w-full max-w-md border-0 shadow-none">
+        <CardHeader>
+          <CardTitle className="poster text-5xl">Ghar Ka Khana</CardTitle>
+          <CardDescription className="text-lg">Admin Login</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -83,7 +78,7 @@ const LoginForm = () => {
             
             <Button
               type="submit"
-              className="w-full"
+              className="h-12 w-full text-lg"
               disabled={loading}
             >
               {loading ? (

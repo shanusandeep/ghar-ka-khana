@@ -12,14 +12,15 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
+    <div className="flex min-h-screen flex-col justify-center overflow-hidden bg-neel text-white">
+      <main className="container grid items-center gap-10 py-14 lg:grid-cols-2">
+        <div>
+          <h1 className="poster text-7xl md:text-9xl">This plate is empty</h1>
+          <p className="mt-5 text-xl">We couldn't find the page you were looking for.</p>
+          <a href="/" className="btn btn-white mt-8">Go to the menu</a>
+        </div>
+        <img src="/images/dishes/moong-dal-kachori.webp" alt="" className="plate w-full" />
+      </main>
     </div>
   );
 };

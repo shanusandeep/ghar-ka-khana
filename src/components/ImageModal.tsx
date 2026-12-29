@@ -87,7 +87,7 @@ const ImageModal: FC<ImageModalProps> = ({
         {user && (
           <button
             onClick={handleEditItem}
-            className="absolute top-4 right-16 z-20 p-2 bg-orange-500/80 hover:bg-orange-600/90 text-white rounded-full transition-colors shadow-lg"
+            className="absolute top-4 right-16 z-20 p-2 bg-ink/80 hover:bg-ink text-white rounded-full transition-colors shadow-lg"
             aria-label="Edit item"
             title="Edit this menu item"
           >
@@ -151,31 +151,31 @@ const ImageModal: FC<ImageModalProps> = ({
         {/* Ingredients panel */}
         {(ingredients && ingredients.length > 0) || price || note ? (
           <div className="lg:w-96 bg-white p-6 overflow-y-auto rounded-lg lg:rounded-l-none">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+            <h3 className="text-2xl font-bold text-ink mb-4">
               {imageName}
             </h3>
             {(price || note) && (
               <div className="mb-4">
-                <h4 className="text-lg font-semibold text-gray-800 mb-2">Pricing</h4>
-                <div className="text-gray-900">
-                  {price && <div className="text-xl font-bold text-orange-600">{price}</div>}
-                  {note && <div className="text-sm text-gray-600 mt-1">{note}</div>}
+                <h4 className="text-lg font-semibold text-ink mb-2">Pricing</h4>
+                <div className="text-ink">
+                  {price && <div className="text-xl font-bold text-rani">{price}</div>}
+                  {note && <div className="text-sm text-ink/75 mt-1">{note}</div>}
                 </div>
               </div>
             )}
             
             {ingredients && ingredients.length > 0 && (
               <div className="mb-4">
-                <h4 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-                  🥘 Ingredients
+                <h4 className="text-lg font-semibold text-ink mb-3 flex items-center">
+                  Ingredients
                 </h4>
                 <ul className="space-y-2">
                   {ingredients.map((ingredient, index) => (
                     <li 
                       key={index} 
-                      className="flex items-start space-x-2 text-gray-700"
+                      className="flex items-start space-x-2 text-ink/80"
                     >
-                      <span className="text-orange-500 font-bold mt-1">•</span>
+                      <span className="text-rani font-bold mt-1">•</span>
                       <span className="text-sm leading-relaxed">{ingredient}</span>
                     </li>
                   ))}
@@ -183,7 +183,7 @@ const ImageModal: FC<ImageModalProps> = ({
               </div>
             )}
             
-            <div className="text-xs text-gray-500 italic border-t pt-4">
+            <div className="text-xs text-ink/70 italic border-t pt-4">
               * Ingredients may vary based on availability and customization requests
             </div>
           </div>

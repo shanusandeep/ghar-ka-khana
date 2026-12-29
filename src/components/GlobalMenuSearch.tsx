@@ -180,7 +180,7 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
     
     return parts.map((part, index) =>
       regex.test(part) ? (
-        <mark key={index} className="bg-yellow-200 px-1 rounded">
+        <mark key={index} className="bg-haldi px-1 rounded">
           {part}
         </mark>
       ) : (
@@ -527,15 +527,15 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
 
         <div className="space-y-4">
           {/* Search Input */}
-          <div className="relative bg-white z-10 pb-2 border-b border-gray-200 p-2">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <div className="relative bg-white z-10 pb-2 border-b border-ink/15 p-2">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ink/60 w-4 h-4" />
             <Input
               ref={searchInputRef}
               type="text"
               placeholder="Search for dishes, ingredients, or descriptions..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-10 h-12 text-base border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white shadow-sm"
+              className="pl-10 pr-10 h-12 text-base border-2 border-ink/30 focus:border-neel focus:ring-2 focus:ring-neel/25 bg-white shadow-sm"
               autoComplete="off"
               autoFocus={isOpen}
             />
@@ -555,24 +555,24 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
           <div className="overflow-y-auto flex-1" style={{ maxHeight: 'calc(100vh - 300px)' }}>
             {loading ? (
               <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-                <p className="text-gray-500 mt-2">Loading menu items...</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-neel mx-auto"></div>
+                <p className="text-ink/70 mt-2">Loading menu items...</p>
               </div>
             ) : searchQuery.trim() && filteredItems.length === 0 ? (
               <div className="text-center py-8">
                 <Search className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p className="text-lg font-medium text-gray-600">No menu items found</p>
-                <p className="text-sm text-gray-500">
+                <p className="text-lg font-medium text-ink/75">No menu items found</p>
+                <p className="text-sm text-ink/70">
                   Try searching with different keywords like dish names, ingredients, or descriptions
                 </p>
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-ink/60 mt-2">
                   Total items: {menuItems.length} | Available: {menuItems.filter(item => item.is_available).length}
                 </p>
               </div>
             ) : searchQuery.trim() ? (
               <>
                 <div className="mb-4 flex items-center justify-between">
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-ink/75">
                     Found <span className="font-semibold">{filteredItems.length}</span> menu items for "{searchQuery}"
                   </p>
                   <Button
@@ -590,7 +590,7 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
                   {filteredItems.map((item) => (
                     <Card 
                       key={item.id} 
-                      className="cursor-pointer hover:shadow-md transition-shadow border-l-4 border-l-blue-500 group"
+                      className="cursor-pointer hover:shadow-md transition-shadow group"
                       onClick={() => handleItemClick(item)}
                     >
                       <CardContent className="p-3">
@@ -610,7 +610,7 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
                           
                           {/* Item Content */}
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-gray-900 truncate mb-1">
+                            <h3 className="font-semibold text-ink truncate mb-1">
                               {highlightText(item.name, searchQuery)}
                             </h3>
                             
@@ -619,12 +619,12 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
                             </Badge>
                             
                             {item.description && (
-                              <p className="text-sm text-gray-600 line-clamp-1">
+                              <p className="text-sm text-ink/75 line-clamp-1">
                                 {highlightText(item.description, searchQuery)}
                               </p>
                             )}
                             
-                            <p className="text-xs text-blue-600 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <p className="text-xs text-neel mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
                               Click to view details
                             </p>
                           </div>
@@ -633,22 +633,22 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
                           <div className="flex-shrink-0 text-right">
                             <div className="space-y-1">
                               {item.price_per_piece && (
-                                <p className="text-sm font-semibold text-green-600">
+                                <p className="text-sm font-semibold text-ink">
                                   ${item.price_per_piece.toFixed(2)}/pc
                                 </p>
                               )}
                               {item.price_per_plate && (
-                                <p className="text-sm font-semibold text-green-600">
+                                <p className="text-sm font-semibold text-ink">
                                   ${item.price_per_plate.toFixed(2)}
                                 </p>
                               )}
                               {item.price_half_tray && (
-                                <p className="text-xs text-gray-600">
+                                <p className="text-xs text-ink/75">
                                   Half Tray: ${item.price_half_tray.toFixed(2)}
                                 </p>
                               )}
                               {item.price_full_tray && (
-                                <p className="text-xs text-gray-600">
+                                <p className="text-xs text-ink/75">
                                   Full Tray: ${item.price_full_tray.toFixed(2)}
                                 </p>
                               )}
@@ -665,28 +665,28 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
                 <div className="flex flex-wrap gap-2 justify-center">
                   <Badge 
                     variant="secondary" 
-                    className="cursor-pointer hover:bg-gray-200"
+                    className="cursor-pointer hover:bg-ink/15"
                     onClick={() => setSearchQuery('chicken')}
                   >
                     chicken
                   </Badge>
                   <Badge 
                     variant="secondary" 
-                    className="cursor-pointer hover:bg-gray-200"
+                    className="cursor-pointer hover:bg-ink/15"
                     onClick={() => setSearchQuery('spicy')}
                   >
                     spicy
                   </Badge>
                   <Badge 
                     variant="secondary" 
-                    className="cursor-pointer hover:bg-gray-200"
+                    className="cursor-pointer hover:bg-ink/15"
                     onClick={() => setSearchQuery('vegetarian')}
                   >
                     vegetarian
                   </Badge>
                   <Badge 
                     variant="secondary" 
-                    className="cursor-pointer hover:bg-gray-200"
+                    className="cursor-pointer hover:bg-ink/15"
                     onClick={() => setSearchQuery('rice')}
                   >
                     rice
@@ -703,7 +703,7 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Package className="w-5 h-5 text-blue-500" />
+              <Package className="w-5 h-5 text-neel" />
               {selectedItem?.name}
             </DialogTitle>
           </DialogHeader>
@@ -729,21 +729,21 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
                   <Badge variant="outline">
                     {getCategoryName(selectedItem)}
                   </Badge>
-                  <span className="text-sm text-gray-500">
+                  <span className="text-sm text-ink/70">
                     Item #{selectedItem.id.slice(0, 8)}
                   </span>
                 </div>
                 
                 {selectedItem.description && (
-                  <p className="text-gray-600">
+                  <p className="text-ink/75">
                     {selectedItem.description}
                   </p>
                 )}
                 
                 {selectedItem.ingredients && (
                   <div>
-                    <h4 className="font-medium text-gray-900 mb-2">Ingredients</h4>
-                    <p className="text-sm text-gray-600">
+                    <h4 className="font-medium text-ink mb-2">Ingredients</h4>
+                    <p className="text-sm text-ink/75">
                       {Array.isArray(selectedItem.ingredients) 
                         ? selectedItem.ingredients.join(', ') 
                         : selectedItem.ingredients}
@@ -753,36 +753,36 @@ export function GlobalMenuSearch({ isOpen, onClose }: GlobalMenuSearchProps) {
                 
                 {/* Pricing */}
                 <div className="border-t pt-3">
-                  <h4 className="font-medium text-gray-900 mb-2">Pricing</h4>
+                  <h4 className="font-medium text-ink mb-2">Pricing</h4>
                   <div className="space-y-2">
                     {selectedItem.price_per_piece && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Per Piece</span>
-                        <span className="font-semibold text-green-600">
+                        <span className="text-sm text-ink/75">Per Piece</span>
+                        <span className="font-semibold text-ink">
                           ${selectedItem.price_per_piece.toFixed(2)}
                         </span>
                       </div>
                     )}
                     {selectedItem.price_per_plate && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Per Plate</span>
-                        <span className="font-semibold text-green-600">
+                        <span className="text-sm text-ink/75">Per Plate</span>
+                        <span className="font-semibold text-ink">
                           ${selectedItem.price_per_plate.toFixed(2)}
                         </span>
                       </div>
                     )}
                     {selectedItem.price_half_tray && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Half Tray</span>
-                        <span className="font-semibold text-green-600">
+                        <span className="text-sm text-ink/75">Half Tray</span>
+                        <span className="font-semibold text-ink">
                           ${selectedItem.price_half_tray.toFixed(2)}
                         </span>
                       </div>
                     )}
                     {selectedItem.price_full_tray && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Full Tray</span>
-                        <span className="font-semibold text-green-600">
+                        <span className="text-sm text-ink/75">Full Tray</span>
+                        <span className="font-semibold text-ink">
                           ${selectedItem.price_full_tray.toFixed(2)}
                         </span>
                       </div>

@@ -1,28 +1,35 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    /* Spice palette */
+    --ink: 259 40% 12%;
+    --haldi: 44 100% 56%;
+    --mirch: 6 75% 46%;
+    --pudina: 153 73% 26%;
+    --neel: 231 64% 46%;
+    --rani: 336 75% 48%;
+
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 259 40% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 259 40% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 259 40% 12%;
 
-    --primary: 24.6 95% 53.1%;
-    --primary-foreground: 26 83.3% 14.1%;
+    --primary: 259 40% 12%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
 
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 258 10% 40%;
 
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
@@ -30,11 +37,11 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 24.6 95% 53.1%;
+    --border: 260 14% 88%;
+    --input: 260 12% 78%;
+    --ring: 231 64% 46%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -92,7 +99,6 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Open Sans', 'Helvetica Neue', sans-serif;
   }
 
   html {
@@ -131,11 +137,6 @@
   animation: float 6s ease-in-out infinite;
 }
 
-/* Smooth transitions for interactive elements */
-.transition-all {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -146,12 +147,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #f97316;
+  background: hsl(var(--ink) / 0.45);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ea580c;
+  background: hsl(var(--ink) / 0.7);
 }
 
 /* Loading states */
@@ -178,4 +179,54 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;  /* Safari and Chrome */
+}
+
+@layer components {
+  /* Condensed poster type. Anek's width axis does the work, so there is one family. */
+  .poster {
+    font-family: 'Anek Latin', 'Anek Devanagari', sans-serif;
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.88 !important; /* beats the line-height bundled with text-* sizes */
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .poster-hindi {
+    font-family: 'Anek Devanagari', sans-serif;
+    font-stretch: 75%;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-lg font-semibold leading-none transition-colors duration-200;
+  }
+  .btn:focus-visible,
+  .focus-ring:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  .btn-ink { @apply bg-ink text-white hover:bg-ink/85; }
+  .btn-white { @apply bg-white text-ink hover:bg-white/85; }
+  .btn-line { @apply border-2 border-current hover:bg-white/20; }
+  .btn-ink:focus-visible, .btn-white:focus-visible { outline-color: hsl(var(--neel)); }
+
+  .plate { filter: drop-shadow(0 26px 22px rgb(15 5 30 / 0.28)); }
+
+  .text-link { @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-4; }
+}
+
+/* Hero: plates slide across the table when a category is picked */
+.stage { transition: background-color 500ms ease, color 300ms ease; }
+.stage-plate {
+  opacity: 0;
+  transform: translateX(38%);
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease;
+}
+.stage-plate[data-active='true'] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stage, .stage-plate { transition: none; }
+  .float-animation { animation: none; }
 }

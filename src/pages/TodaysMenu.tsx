@@ -1,19 +1,15 @@
-import React, { useState, useEffect } from 'react'
-import { ArrowLeft, Calendar, Clock, Star, Phone, Settings } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '@/hooks/useAuth'
-import { GlobalSearchButton } from '@/components/GlobalSearchButton'
 import PageHeader from '@/components/PageHeader'
+import PageBand from '@/components/PageBand'
+import DishCard from '@/components/DishCard'
+import SiteFooter from '@/components/SiteFooter'
 import FloatingWhatsApp from '@/components/FloatingWhatsApp'
 import { todaysMenuApi } from '@/services/api'
 import { format } from 'date-fns'
 
 const TodaysMenu = () => {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [todaysMenuItems, setTodaysMenuItems] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [currentDate] = useState(format(new Date(), 'yyyy-MM-dd'))
@@ -361,167 +357,69 @@ const TodaysMenu = () => {
     return acc;
   }, {});
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50">
-      {/* Header */}
-      <PageHeader 
-        title="Today's Menu"
-        subtitle={format(new Date(), 'EEEE, MMM dd, yyyy')}
-        showBackButton={true}
-        backTo="/"
-        activeSection="todays-menu"
-      />
+  const openWhatsApp = () => window.open("https://wa.me/12017131850", "_blank")
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-4 sm:py-8">
+  return (
+    <div className="min-h-screen bg-white text-ink">
+      <PageHeader showBackButton backTo="/" activeSection="todays-menu" />
+      <PageBand
+        title="Today's menu"
+        hindi="आज का मेनू"
+        surface="bg-mirch text-white"
+        image="/images/dishes/aloo-paratha.webp"
+        imageAlt="Aloo paratha"
+      >
+        {format(new Date(), 'EEEE, MMMM d')}
+      </PageBand>
+
+      <main className="container min-h-[40vh] py-12 md:py-16">
         {loading ? (
-          <div className="text-center py-16">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto"></div>
-            <p className="text-gray-500 mt-4">Loading today's special menu...</p>
+          <div role="status" className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <span className="sr-only">Loading today's menu...</span>
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="aspect-[5/4] animate-pulse rounded-lg bg-ink/10" />
+            ))}
           </div>
         ) : todaysMenuItems.length === 0 ? (
-          <div className="max-w-md mx-auto">
-            <Card className="border-0 shadow-none bg-transparent">
-              <CardContent className="text-center py-8 px-4">
-                <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <h2 className="text-xl font-bold text-gray-900 mb-3">No Special Menu Today</h2>
-                <p className="text-gray-600 mb-6 text-sm">
-                  We don't have a special menu available for pickup today. Please check our regular menu categories.
-                </p>
-                <div className="space-y-3">
-                  <Button 
-                    onClick={() => navigate("/")}
-                    className="w-full"
-                    size="lg"
-                  >
-                    View Full Menu
-                  </Button>
-                  <Button
-                    onClick={() => window.open("https://wa.me/12017131850", "_blank")}
-                    variant="outline"
-                    className="w-full border-green-500 text-green-600 hover:bg-green-50"
-                    size="lg"
-                  >
-                    <Phone className="w-4 h-4 mr-2" />
-                    Contact Us
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+          <div>
+            <h2 className="poster text-5xl md:text-7xl">No special menu today</h2>
+            <p className="mt-4 max-w-[50ch] text-xl leading-snug">
+              We don't have a special menu available for pickup today. Have a look at our regular menu instead.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <button onClick={() => navigate("/")} className="btn btn-ink">View full menu</button>
+              <button onClick={openWhatsApp} className="btn btn-line">Contact us</button>
+            </div>
           </div>
         ) : (
-          <div className="space-y-8">
-
-
-            {/* Menu Items by Category */}
+          <div className="space-y-16">
             {Object.entries(groupedItems).map(([categoryName, items]: [string, any]) => (
-              <div key={categoryName}>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 flex items-center gap-2">
-                  <div className="w-1 h-6 sm:h-8 bg-orange-500 rounded-full"></div>
-                  {categoryName}
-                  <Badge variant="outline" className="ml-2 text-xs">
-                    {items.length} item{items.length !== 1 ? 's' : ''}
-                  </Badge>
-                </h3>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6">
+              <section key={categoryName}>
+                <h2 className="poster mb-7 text-5xl md:text-6xl">{categoryName}</h2>
+                <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {items.map((item: any) => (
-                    <Card key={item.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                      <div className="aspect-square relative">
-                        <img
-                          src={getItemImageSrc(item)}
-                          alt={item.menu_items?.name}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.src = getDefaultImage(item.menu_items?.menu_categories?.name || 'Main Course');
-                          }}
-                        />
-                        {item.special_note && (
-                          <div className="absolute top-2 right-2">
-                            <Badge className="bg-red-500 text-white">
-                              Special
-                            </Badge>
-                          </div>
-                        )}
-                      </div>
-                      
-                      <CardContent className="p-4">
-                        <h4 className="font-semibold text-gray-900 mb-2 line-clamp-2">
-                          {item.menu_items?.name}
-                        </h4>
-                        
-                        {item.menu_items?.description && (
-                          <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                            {item.menu_items.description}
-                          </p>
-                        )}
-
-                        {item.special_note && (
-                          <div className="mb-3 p-2 bg-yellow-50 border border-yellow-200 rounded-md">
-                            <p className="text-xs text-yellow-800 font-medium">Today's Special:</p>
-                            <p className="text-sm text-yellow-700">{item.special_note}</p>
-                          </div>
-                        )}
-
-                        <div className="flex items-center justify-between">
-                          <p className="font-bold text-green-600">
-                            {formatPrice(item)}
-                          </p>
-                          <Button 
-                            size="sm"
-                            onClick={() => window.open("https://wa.me/12017131850", "_blank")}
-                            className="bg-orange-500 hover:bg-orange-600"
-                          >
-                            Order
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
+                    <DishCard
+                      key={item.id}
+                      name={item.menu_items?.name}
+                      price={formatPrice(item)}
+                      description={item.menu_items?.description}
+                      specialNote={item.special_note}
+                      image={getItemImageSrc(item)}
+                      onImageError={(e) => {
+                        e.currentTarget.src = getDefaultImage(item.menu_items?.menu_categories?.name || 'Main Course')
+                      }}
+                      onOrder={openWhatsApp}
+                    />
                   ))}
                 </div>
-              </div>
+              </section>
             ))}
-
-            {/* Ready to Order Section - Moved to bottom */}
-            <div className="text-center mt-8 sm:mt-12">
-              <div className="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl sm:rounded-2xl p-4 sm:p-6 max-w-2xl mx-auto">
-                <div className="flex items-center justify-center gap-2 mb-3">
-                  <Star className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300" />
-                  <h2 className="text-lg sm:text-xl font-bold">Ready to Order?</h2>
-                  <Star className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300" />
-                </div>
-                <p className="mb-4 opacity-90 text-sm sm:text-base">
-                  Call or WhatsApp us to place your order for pickup today!
-                </p>
-                <Button
-                  onClick={() => window.open("https://wa.me/12017131850", "_blank")}
-                  variant="secondary"
-                  className="bg-white text-orange-600 hover:bg-orange-50 w-full sm:w-auto"
-                  size="lg"
-                >
-                  <Phone className="w-4 h-4 mr-2" />
-                  Order via WhatsApp
-                </Button>
-              </div>
-            </div>
+            <p className="text-xl">Call or WhatsApp us to place your order for pickup today.</p>
           </div>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="mt-16 bg-white border-t border-orange-100 py-8">
-        <div className="container mx-auto px-4 text-center">
-          <p className="text-gray-600">
-            For orders and inquiries, contact us at{' '}
-            <a href="tel:+12017131850" className="text-orange-600 font-medium hover:underline">
-              (201) 713-1850
-            </a>
-          </p>
-        </div>
-      </footer>
-
-      {/* Floating WhatsApp Button */}
+      <SiteFooter />
       <FloatingWhatsApp />
     </div>
   )

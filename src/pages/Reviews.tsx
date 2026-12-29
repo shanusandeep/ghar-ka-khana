@@ -1,94 +1,46 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import ReviewForm from '@/components/ReviewForm'
 import ReviewsDisplay from '@/components/ReviewsDisplay'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { MessageSquare, Star, ArrowLeft, Home } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
+import PageBand from '@/components/PageBand'
+import SiteFooter from '@/components/SiteFooter'
 import FloatingWhatsApp from '@/components/FloatingWhatsApp'
+
+const tabClass =
+  'h-12 flex-1 rounded-md px-5 text-lg font-semibold text-ink data-[state=active]:bg-ink data-[state=active]:text-white data-[state=active]:shadow-none sm:flex-none'
 
 const Reviews = () => {
   const [activeTab, setActiveTab] = useState('view')
-  const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50">
-      {/* Header with Navigation */}
-      <PageHeader 
-        title="Ghar Ka Khana"
-        subtitle="Customer Reviews"
-        showBackButton={true}
-        backTo="/"
-        activeSection="reviews"
-      />
+    <div className="min-h-screen bg-white text-ink">
+      <PageHeader showBackButton backTo="/" activeSection="reviews" />
+      <PageBand
+        title="Customer reviews"
+        surface="bg-pudina text-white"
+        image="/images/dishes/chicken-biryani.webp"
+        imageAlt="Chicken biryani"
+      >
+        What our customers say about eating with Ghar Ka Khana.
+      </PageBand>
 
-      <div className="py-4 md:py-8">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-          {/* Page Content Header */}
-          <div className="text-center mb-6 md:mb-8">
-            <div className="flex items-center justify-center space-x-3 mb-4">
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full flex items-center justify-center">
-                <Star className="w-5 h-5 md:w-6 md:h-6 text-white" />
-              </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Customer Reviews</h1>
-            </div>
-            <p className="text-base md:text-lg text-gray-600 max-w-2xl mx-auto px-4">
-              Read what our customers have to say about their dining experience at Ghar Ka Khana
-            </p>
-          </div>
+      <main className="container py-10 md:py-14">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-8 flex h-auto w-full justify-start gap-1 rounded-lg bg-ink/[0.07] p-1 sm:w-fit">
+            <TabsTrigger value="view" className={tabClass}>Read reviews</TabsTrigger>
+            <TabsTrigger value="submit" className={tabClass}>Write a review</TabsTrigger>
+          </TabsList>
+          <TabsContent value="view">
+            <ReviewsDisplay showTitle={false} />
+          </TabsContent>
+          <TabsContent value="submit">
+            <ReviewForm onSuccess={() => setActiveTab('view')} />
+          </TabsContent>
+        </Tabs>
+      </main>
 
-          {/* Tabs */}
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto mb-6 md:mb-8">
-              <TabsTrigger value="view" className="flex items-center space-x-1 md:space-x-2 text-sm md:text-base">
-                <MessageSquare className="w-4 h-4" />
-                <span className="hidden sm:inline">View Reviews</span>
-                <span className="sm:hidden">View</span>
-              </TabsTrigger>
-              <TabsTrigger value="submit" className="flex items-center space-x-1 md:space-x-2 text-sm md:text-base">
-                <Star className="w-4 h-4" />
-                <span className="hidden sm:inline">Write Review</span>
-                <span className="sm:hidden">Write</span>
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="view" className="space-y-6">
-              <ReviewsDisplay />
-            </TabsContent>
-
-            <TabsContent value="submit" className="space-y-6">
-              <div className="flex justify-center">
-                <ReviewForm onSuccess={() => setActiveTab('view')} />
-              </div>
-            </TabsContent>
-          </Tabs>
-
-          {/* Call to Action */}
-          <Card className="mt-8 md:mt-12 bg-gradient-to-r from-orange-500 to-amber-500 text-white">
-            <CardContent className="p-6 md:p-8 text-center">
-              <h2 className="text-xl md:text-2xl font-bold mb-4">Loved Your Experience?</h2>
-              <p className="text-base md:text-lg mb-6 opacity-90">
-                Share your thoughts and help others discover the authentic flavors of Ghar Ka Khana
-              </p>
-              <Button
-                size="lg"
-                variant="secondary"
-                onClick={() => setActiveTab('submit')}
-                className="bg-white text-orange-600 hover:bg-gray-100"
-              >
-                <Star className="w-5 h-5 mr-2" />
-                Write a Review
-              </Button>
-            </CardContent>
-          </Card>
-          </div>
-        </div>
-      </div>
-
-      {/* Floating WhatsApp Button */}
+      <SiteFooter />
       <FloatingWhatsApp />
     </div>
   )

@@ -47,7 +47,7 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
             key={star}
             className={`w-4 h-4 ${
               star <= rating
-                ? 'text-yellow-400 fill-current'
+                ? 'text-haldi fill-current'
                 : 'text-gray-300'
             }`}
           />
@@ -216,18 +216,18 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
     return (
       <div className="space-y-4">
         {showTitle && (
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Customer Reviews</h2>
+          <h2 className="text-2xl font-bold text-ink mb-6">Customer Reviews</h2>
         )}
         <div className="grid gap-4">
           {[1, 2, 3].map((i) => (
             <Card key={i} className="animate-pulse">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-3">
-                  <div className="h-4 bg-gray-200 rounded w-32"></div>
-                  <div className="h-4 bg-gray-200 rounded w-20"></div>
+                  <div className="h-4 bg-ink/15 rounded w-32"></div>
+                  <div className="h-4 bg-ink/15 rounded w-20"></div>
                 </div>
-                <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-4 bg-ink/15 rounded w-full mb-2"></div>
+                <div className="h-4 bg-ink/15 rounded w-3/4"></div>
               </CardContent>
             </Card>
           ))}
@@ -248,9 +248,9 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
     return (
       <div className="text-center py-8">
         {showTitle && (
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Customer Reviews</h2>
+          <h2 className="text-2xl font-bold text-ink mb-6">Customer Reviews</h2>
         )}
-        <p className="text-gray-600">No reviews yet. Be the first to share your experience!</p>
+        <p className="text-ink/75">No reviews yet. Be the first to share your experience!</p>
       </div>
     )
   }
@@ -258,10 +258,10 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
   return (
     <div className="space-y-6">
       {showTitle && (
-        <h2 className="text-2xl font-bold text-gray-900">Customer Reviews</h2>
+        <h2 className="text-2xl font-bold text-ink">Customer Reviews</h2>
       )}
       
-      <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 max-w-6xl mx-auto">
+      <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 ">
         {reviews.map((review) => {
           const isExpanded = expandedReviews.has(review.id)
           const shouldTruncate = review.review_text.length > 150 && !isExpanded
@@ -269,18 +269,18 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
           const shouldShowViewDetails = shouldTruncate || hasMoreItems
           
           return (
-            <Card key={review.id} className="hover:shadow-md transition-shadow h-64 flex flex-col">
-              <CardContent className="p-4 flex flex-col h-full">
+            <Card key={review.id} className="flex flex-col shadow-none">
+              <CardContent className="p-6 flex flex-col h-full">
               {/* Review Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center space-x-3">
                   <div className="flex items-center space-x-2">
-                    <User className="w-5 h-5 text-gray-500" />
-                    <h3 className="font-semibold text-gray-900">{review.full_name}</h3>
+                    <User className="w-5 h-5 text-ink/70" />
+                    <h3 className="font-semibold text-ink">{review.full_name}</h3>
                   </div>
                   {renderStars(review.rating)}
                 </div>
-                <div className="flex items-center space-x-1 text-sm text-gray-500">
+                <div className="flex items-center space-x-1 text-sm text-ink/70">
                   <Calendar className="w-4 h-4" />
                   <span>{formatDate(review.created_at)}</span>
                 </div>
@@ -290,8 +290,8 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
               {review.review_menu_items && review.review_menu_items.length > 0 && (
                 <div className="mb-3">
                   <div className="flex items-center space-x-2 mb-2">
-                    <Utensils className="w-4 h-4 text-orange-500" />
-                    <span className="text-sm font-medium text-gray-700">
+                    <Utensils className="w-4 h-4 text-rani" />
+                    <span className="text-sm font-medium text-ink/80">
                       {review.review_menu_items.length} item{review.review_menu_items.length !== 1 ? 's' : ''}:
                     </span>
                   </div>
@@ -301,7 +301,7 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
                       return (
                         <div 
                           key={reviewMenuItem.id} 
-                          className="flex items-center space-x-2 bg-gray-50 rounded-md px-2 py-1 cursor-pointer hover:bg-gray-100 transition-colors"
+                          className="flex items-center space-x-2 bg-ink/5 rounded-md px-2 py-1 cursor-pointer hover:bg-ink/10 transition-colors"
                           onClick={() => handleItemClick(item)}
                         >
                           <img
@@ -312,12 +312,12 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
                                 (e.target as HTMLImageElement).src = "/images/image-coming-soon.png"
                               }}
                           />
-                          <span className="text-xs font-medium text-gray-900">{item.name}</span>
+                          <span className="text-xs font-medium text-ink">{item.name}</span>
                         </div>
                       )
                     })}
                     {hasMoreItems && (
-                      <div className="text-xs text-gray-500 px-2 py-1">
+                      <div className="text-xs text-ink/70 px-2 py-1">
                         +{review.review_menu_items.length - 2} more
                       </div>
                     )}
@@ -327,7 +327,7 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
               
               {/* Review Text */}
               <div className="flex-1 flex flex-col">
-                <p className="text-gray-700 leading-relaxed whitespace-pre-wrap flex-1">
+                <p className="text-ink/80 flex-1 whitespace-pre-wrap text-lg leading-relaxed">
                   {shouldTruncate ? `${review.review_text.substring(0, 150)}...` : review.review_text}
                 </p>
                 {shouldShowViewDetails && (
@@ -335,7 +335,7 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
                     variant="ghost"
                     size="sm"
                     onClick={() => openReviewPopup(review)}
-                    className="mt-2 self-start p-0 h-auto text-orange-600 hover:text-orange-700"
+                    className="mt-2 self-start p-0 h-auto text-rani hover:text-ink"
                   >
                     <Eye className="w-4 h-4 mr-1" />
                     View Details
@@ -350,7 +350,7 @@ const ReviewsDisplay = ({ limit, showTitle = true }: ReviewsDisplayProps) => {
       
       {limit && reviews.length === limit && (
         <div className="text-center">
-          <p className="text-gray-600">
+          <p className="text-ink/75">
             Showing {limit} of {reviews.length} reviews
           </p>
         </div>

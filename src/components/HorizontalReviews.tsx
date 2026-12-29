@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Star, Calendar, User, Utensils } from 'lucide-react'
+import { Star } from 'lucide-react'
 import { reviewsApi, Review } from '@/services/api'
 import { format } from 'date-fns'
 import { useNavigate } from 'react-router-dom'
@@ -90,14 +89,14 @@ const HorizontalReviews = () => {
     if (!rating) return null
     
     return (
-      <div className="flex items-center space-x-1">
+      <div className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-3 h-3 ${
+            className={`w-5 h-5 ${
               star <= rating
-                ? 'text-yellow-400 fill-current'
-                : 'text-gray-300'
+                ? 'text-haldi fill-current'
+                : 'text-white/30'
             }`}
           />
         ))}
@@ -253,20 +252,9 @@ const HorizontalReviews = () => {
 
   if (loading) {
     return (
-      <section className="py-8">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Customer Reviews</h2>
-        </div>
-        <div className="flex space-x-4 overflow-x-auto pb-4">
-          {[1, 2, 3].map((i) => (
-            <Card key={i} className="min-w-[280px] animate-pulse">
-              <CardContent className="p-4">
-                <div className="h-4 bg-gray-200 rounded w-32 mb-2"></div>
-                <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-              </CardContent>
-            </Card>
-          ))}
+      <section className="bg-ink py-16 md:py-24" aria-hidden="true">
+        <div className="container h-72">
+          <div className="h-16 w-2/3 animate-pulse rounded-lg bg-white/10" />
         </div>
       </section>
     )
@@ -277,96 +265,64 @@ const HorizontalReviews = () => {
   }
 
   return (
-    <section className="py-8">
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">What Our Customers Say</h2>
-        <p className="text-gray-600 mt-2">Real reviews from satisfied customers</p>
-      </div>
-      
-      <div ref={scrollContainerRef} className="flex space-x-4 overflow-x-auto pb-4 scrollbar-hide justify-center md:justify-start snap-x snap-mandatory scroll-smooth">
-        {reviews.map((review) => (
-          <Card 
-            key={review.id} 
-            className="min-w-[280px] max-w-[320px] hover:shadow-md transition-shadow cursor-pointer snap-start flex-shrink-0"
-            onClick={() => openReviewPopup(review)}
-          >
-            <CardContent className="p-4">
-              {/* Review Header */}
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center space-x-2">
-                  <User className="w-4 h-4 text-gray-500" />
-                  <h3 className="font-semibold text-gray-900 text-sm">{review.full_name}</h3>
-                </div>
-                <div className="flex items-center space-x-1 text-xs text-gray-500">
-                  <Calendar className="w-3 h-3" />
-                  <span>{formatDate(review.created_at)}</span>
-                </div>
-              </div>
-
-              {/* Rating */}
-              {renderStars(review.rating)}
-
-              {/* Menu Items */}
-              {review.review_menu_items && review.review_menu_items.length > 0 && (
-                <div className="mt-3 mb-3">
-                  <div className="flex items-center space-x-1 mb-2">
-                    <Utensils className="w-3 h-3 text-orange-500" />
-                    <span className="text-xs font-medium text-gray-700">
-                      {review.review_menu_items.length} item{review.review_menu_items.length !== 1 ? 's' : ''}:
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {review.review_menu_items.slice(0, 2).map((reviewMenuItem) => {
-                      const item = reviewMenuItem.menu_items
-                      return (
-                        <div 
-                          key={reviewMenuItem.id} 
-                          className="flex items-center space-x-1 bg-gray-50 rounded px-2 py-1 cursor-pointer hover:bg-gray-100 transition-colors"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleItemClick(item)
-                          }}
-                        >
-                          <img
-                            src={getItemImage(item)}
-                            alt={item.name}
-                            className="w-4 h-4 object-cover rounded"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = "/images/image-coming-soon.png"
-                            }}
-                          />
-                          <span className="text-xs font-medium text-gray-900">{item.name}</span>
-                        </div>
-                      )
-                    })}
-                    {review.review_menu_items.length > 2 && (
-                      <div className="text-xs text-gray-500 px-2 py-1">
-                        +{review.review_menu_items.length - 2} more
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              
-              {/* Review Text */}
-              <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">
-                {review.review_text.length > 120 
-                  ? `${review.review_text.substring(0, 120)}...` 
-                  : review.review_text
-                }
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-      
-      <div className="text-center mt-4">
-        <button
-          onClick={() => navigate("/reviews")}
-          className="text-orange-600 hover:text-orange-700 font-medium text-sm"
-        >
-          View All Reviews →
+    <section className="bg-ink py-16 text-white md:py-24" aria-labelledby="reviews-heading">
+      <div className="container flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h2 id="reviews-heading" className="poster text-6xl md:text-8xl">
+          What our customers say
+        </h2>
+        <button onClick={() => navigate("/reviews")} className="text-link focus-ring py-2 text-xl">
+          View all reviews
         </button>
+      </div>
+
+      <div
+        ref={scrollContainerRef}
+        className="scrollbar-hide mt-10 flex gap-10 overflow-x-auto px-5 pb-2 md:gap-14 md:px-10"
+      >
+        {reviews.map((review) => (
+          <article key={review.id} className="flex w-[80vw] max-w-[25rem] flex-shrink-0 flex-col">
+            {renderStars(review.rating)}
+            <button
+              onClick={() => openReviewPopup(review)}
+              className="focus-ring mt-4 text-left text-2xl font-medium leading-snug hover:underline decoration-1 underline-offset-4"
+            >
+              {review.review_text.length > 120
+                ? `${review.review_text.substring(0, 120)}...`
+                : review.review_text}
+            </button>
+            <p className="mt-5 text-lg">
+              <span className="font-bold">{review.full_name}</span>
+              <span className="ml-3 text-white/70">{formatDate(review.created_at)}</span>
+            </p>
+            {review.review_menu_items && review.review_menu_items.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                {review.review_menu_items.slice(0, 2).map((reviewMenuItem) => {
+                  const item = reviewMenuItem.menu_items
+                  return (
+                    <button
+                      key={reviewMenuItem.id}
+                      onClick={() => handleItemClick(item)}
+                      className="focus-ring flex items-center gap-2 text-base hover:underline underline-offset-4"
+                    >
+                      <img
+                        src={getItemImage(item)}
+                        alt=""
+                        className="h-9 w-9 rounded-md object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/images/image-coming-soon.png"
+                        }}
+                      />
+                      {item.name}
+                    </button>
+                  )
+                })}
+                {review.review_menu_items.length > 2 && (
+                  <span className="text-base text-white/70">+{review.review_menu_items.length - 2} more</span>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
       </div>
 
       {/* Image Modal */}

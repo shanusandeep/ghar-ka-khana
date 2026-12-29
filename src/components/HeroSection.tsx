@@ -1,89 +1,88 @@
-import { Button } from "@/components/ui/button";
-import { Star, Clock, MapPin, Users, Utensils, Sparkles } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { MENU_CATEGORIES } from "@/lib/menuCategories";
 
 const HeroSection = () => {
-  const navigate = useNavigate();
-  
+  // Opens on Main course: butter chicken on haldi yellow
+  const [active, setActive] = useState(1);
+  const current = MENU_CATEGORIES[active];
+
   const scrollToMenu = () => {
-    const menuSection = document.getElementById('menu-heading');
-    if (menuSection) {
-      menuSection.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.getElementById("menu-heading")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-amber-600 to-orange-700 text-white">
-      <div className="absolute inset-0 bg-black/20"></div>
-      <div className="relative container mx-auto px-4 py-16 md:py-24">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="flex justify-center items-center space-x-1 mb-6">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-6 h-6 fill-yellow-400 text-yellow-400" />
-            ))}
-            <span className="ml-2 text-lg font-semibold">Premium Home Catering</span>
-          </div>
-          
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-            Authentic
-            <span className="block text-yellow-300">Home-Style</span>
-            <span className="block">Catering</span>
+    <section className={`stage relative overflow-hidden ${current.surface}`}>
+      <div className="container relative flex flex-col pt-10 md:pt-14 lg:min-h-[min(calc(100svh-10.5rem),46rem)] lg:justify-center lg:py-8">
+        <div className="relative z-10 lg:w-[46%]">
+          <h1 className="poster text-[clamp(4.5rem,11.5vw,11rem)] lg:text-[min(11.5vw,17svh,11rem)]">
+            <span className="block">Home-style </span>
+            <span className="block">Indian </span>
+            <span className="block">catering</span>
           </h1>
-          
-          <p className="text-xl md:text-2xl mb-8 opacity-90 max-w-3xl mx-auto leading-relaxed">
-            Experience the warmth of traditional Indian cuisine made with love, 
-            fresh ingredients, and time-honored recipes.
+          <p className="mt-7 max-w-[34ch] text-xl leading-snug md:text-2xl md:leading-snug">
+            Traditional recipes, cooked fresh daily in Glen Allen. Local pickup and delivery.
           </p>
-
-          <div className="flex flex-col gap-4 justify-center mb-12">
-            <Button
-              onClick={() => window.open("https://chat.whatsapp.com/DT2GAo2yfrJFRpCv6EMBbW", "_blank")}
-              size="lg"
-              className="bg-green-500 hover:bg-green-600 text-white px-8 py-4 text-lg rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center gap-2 w-full sm:w-auto"
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link to="/todays-menu" className="btn btn-ink">
+              Today's menu
+            </Link>
+            <button onClick={scrollToMenu} className="btn btn-line">
+              Full menu
+            </button>
+            <a
+              href="https://chat.whatsapp.com/DT2GAo2yfrJFRpCv6EMBbW"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link focus-ring px-2 py-3 text-lg"
             >
-              <Users className="w-7 h-7" />
-              Join Whatsapp Group
-            </Button>
-            <div className="flex flex-row gap-4">
-              <Button
-                onClick={() => navigate('/todays-menu')}
-                size="lg"
-                className="bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-gray-900 font-semibold px-6 py-4 text-lg rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center gap-2 flex-1"
-              >
-                <Sparkles className="w-6 h-6" />
-                Today's Menu
-              </Button>
-              <Button
-                onClick={scrollToMenu}
-                size="lg"
-                className="bg-white text-orange-600 hover:bg-orange-50 px-6 py-4 text-lg rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center gap-2 flex-1"
-              >
-                <Utensils className="w-6 h-6" />
-                Full Menu
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-            <div className="flex items-center justify-center space-x-3 bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <Clock className="w-6 h-6 text-yellow-300" />
-              <span className="font-semibold">Fresh Daily</span>
-            </div>
-            <div className="flex items-center justify-center space-x-3 bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <MapPin className="w-6 h-6 text-yellow-300" />
-              <span className="font-semibold">Local Pickup/Delivery</span>
-            </div>
-            <div className="flex items-center justify-center space-x-3 bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <Star className="w-6 h-6 text-yellow-300" />
-              <span className="font-semibold">Premium Quality</span>
-            </div>
+              Join our WhatsApp group
+            </a>
           </div>
         </div>
+
+        {/* The plate */}
+        <div className="relative mt-8 h-[56vw] sm:h-[48vw] lg:absolute lg:inset-y-0 lg:right-[-9%] lg:mt-0 lg:h-auto lg:w-[60%]">
+          {MENU_CATEGORIES.map((c, i) => (
+            <img
+              key={c.name}
+              src={c.hero.image}
+              alt={i === active ? c.hero.name : ""}
+              aria-hidden={i !== active}
+              data-active={i === active}
+              className="stage-plate plate absolute inset-0 m-auto max-h-full w-full object-contain"
+            />
+          ))}
+          <Link
+            to={current.route}
+            className="focus-ring absolute bottom-1 right-0 z-10 inline-flex items-center gap-2 py-2 text-lg font-semibold lg:bottom-10 lg:right-[17%] lg:text-xl"
+          >
+            <span className="underline decoration-2 underline-offset-4">{current.hero.name}</span>
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-      
-      {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-64 h-64 bg-yellow-300/10 rounded-full -translate-x-32 -translate-y-32"></div>
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-orange-300/10 rounded-full translate-x-48 translate-y-48"></div>
+
+      {/* Colour tabs */}
+      <div className="grid grid-cols-5" role="group" aria-label="Preview a dish from each part of the menu">
+        {MENU_CATEGORIES.map((c, i) => (
+          <button
+            key={c.name}
+            onClick={() => setActive(i)}
+            aria-pressed={i === active}
+            className={`${c.surface} relative flex h-16 items-center justify-center text-base font-semibold sm:text-xl md:h-24 md:text-2xl focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-current`}
+          >
+            <span
+              className={`border-b-[3px] leading-tight transition-colors ${
+                i === active ? "border-current" : "border-transparent"
+              }`}
+            >
+              {c.short}
+            </span>
+          </button>
+        ))}
+      </div>
     </section>
   );
 };

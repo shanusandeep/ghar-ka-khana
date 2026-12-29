@@ -83,13 +83,13 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
 
   if (isSubmitted) {
     return (
-      <Card className="w-full max-w-2xl mx-auto">
+      <Card className="w-full max-w-2xl shadow-none">
         <CardContent className="p-6 text-center">
           <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          <h3 className="text-xl font-semibold text-ink mb-2">
             Thank you for your review!
           </h3>
-          <p className="text-gray-600 mb-4">
+          <p className="text-ink/75 mb-4">
             Your review has been submitted and is pending approval. It will be published once our team reviews it.
           </p>
           <Button 
@@ -104,10 +104,10 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
   }
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
+    <Card className="w-full max-w-2xl shadow-none">
       <CardHeader>
-        <CardTitle className="text-2xl text-center">Share Your Experience</CardTitle>
-        <p className="text-gray-600 text-center">
+        <CardTitle className="text-3xl">Share Your Experience</CardTitle>
+        <p className="text-ink/75">
           We'd love to hear about your dining experience with us!
         </p>
       </CardHeader>
@@ -115,7 +115,7 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Full Name */}
           <div>
-            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="fullName" className="block text-sm font-medium text-ink/80 mb-2">
               Full Name *
             </label>
             <Input
@@ -131,7 +131,7 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
 
           {/* Menu Items Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink/80 mb-2">
               <Utensils className="w-4 h-4 inline mr-1" />
               Menu Items (Optional)
             </label>
@@ -141,14 +141,14 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
               placeholder="Select menu items to review..."
               maxItems={5}
             />
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-ink/70 mt-1">
               Choose specific menu items to review (up to 5), or leave blank for a general review
             </p>
           </div>
 
           {/* Rating (Optional) */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink/80 mb-2">
               Rating (Optional)
             </label>
             <div className="flex space-x-1">
@@ -164,7 +164,7 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
                   <Star
                     className={`w-8 h-8 ${
                       star <= (hoveredRating || rating)
-                        ? 'text-yellow-400 fill-current'
+                        ? 'text-haldi fill-current'
                         : 'text-gray-300'
                     } transition-colors`}
                   />
@@ -172,7 +172,7 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
               ))}
             </div>
             {rating > 0 && (
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-ink/75 mt-1">
                 You rated us {rating} star{rating !== 1 ? 's' : ''} out of 5
               </p>
             )}
@@ -180,7 +180,7 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
 
           {/* Review Text */}
           <div>
-            <label htmlFor="reviewText" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="reviewText" className="block text-sm font-medium text-ink/80 mb-2">
               Your Review *
             </label>
             <Textarea
@@ -192,7 +192,7 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
               rows={5}
               className="w-full resize-none"
             />
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-ink/70 mt-1">
               {reviewText.length}/500 characters
             </p>
           </div>
@@ -216,7 +216,7 @@ const ReviewForm = ({ onSuccess }: ReviewFormProps) => {
             )}
           </Button>
 
-          <p className="text-xs text-gray-500 text-center">
+          <p className="text-xs text-ink/70 text-center">
             * Reviews are moderated and will be published after approval
           </p>
         </form>
