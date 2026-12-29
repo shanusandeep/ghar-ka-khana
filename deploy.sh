@@ -151,7 +151,8 @@ deploy_to_server() {
     # New files go up first and index.html switches over last, so a dropped
     # connection never leaves visitors on a page whose files are missing.
     upload --exclude='/index.html'
-    upload --delete
+    # Old hashed bundles stay: a browser holding a cached index.html still asks for them
+    upload --delete --filter='protect /assets/*'
 
     print_success "Files uploaded to server"
     
