@@ -11,18 +11,14 @@ set -e  # Exit on any error
 SERVER="45.76.60.120"
 USERNAME="root"
 REMOTE_PATH="/var/www/gharkakhanarva.com"
-BACKUP_FOLDER="backup"
+# Kept outside the web root: rsync --delete cannot remove it and visitors cannot download it
+BACKUP_ROOT="/var/backups/gharkakhanarva.com"
+SITE_URL="https://gharkakhanarva.com"
 BUILD_FOLDER="dist"
 
-# Check if sshpass is available for password authentication
-if ! command -v sshpass &> /dev/null; then
-    echo "Error: sshpass is required for password authentication."
-    echo "Please install it using:"
-    echo "  macOS: brew install hudochenkov/sshpass/sshpass"
-    echo "  Ubuntu/Debian: sudo apt-get install sshpass"
-    echo "  CentOS/RHEL: sudo yum install sshpass"
-    exit 1
-fi
+# One shared SSH connection, so the server password is typed once, straight into ssh
+SSH_SOCKET_DIR="$(mktemp -d /tmp/gkk-ssh.XXXXXX)"
+SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o ControlPath=$SSH_SOCKET_DIR/s -o ControlPersist=300"
 
 # Colors for output
 RED='\033[0;31m'
@@ -48,30 +44,13 @@ print_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
-# Function to get server password
-get_password() {
-    if [ -z "$SERVER_PASSWORD" ]; then
-        echo -n "Enter password for $USERNAME@$SERVER: "
-        read -s SERVER_PASSWORD
-        echo
-    fi
+close_connection() {
+    ssh $SSH_OPTS -O exit "$USERNAME@$SERVER" 2>/dev/null || true
+    rm -rf "$SSH_SOCKET_DIR"
 }
 
-# Function to run SSH command with password
-ssh_with_password() {
-    get_password
-    sshpass -p "$SERVER_PASSWORD" ssh -o StrictHostKeyChecking=no "$USERNAME@$SERVER" "$@"
-}
-
-# Function to run rsync with password
-rsync_with_password() {
-    get_password
-    sshpass -p "$SERVER_PASSWORD" rsync "$@"
-}
-
-# Function to get current date in MM-DD-YYYY format
-get_backup_date() {
-    date +"%m-%d-%Y"
+run_remote() {
+    ssh $SSH_OPTS "$USERNAME@$SERVER" "$@"
 }
 
 # Function to check if required tools are installed
@@ -117,36 +96,21 @@ build_project() {
     print_success "Project built successfully"
 }
 
-# Function to create backup on server
+# Function to create backup on server. Any failure here stops the deploy.
 create_backup() {
     print_status "Creating backup on server..."
-    
-    BACKUP_DATE=$(get_backup_date)
-    BACKUP_PATH="$REMOTE_PATH/$BACKUP_FOLDER/$BACKUP_DATE"
-    
-    # Create backup directory if it doesn't exist
-    ssh_with_password "mkdir -p $BACKUP_PATH"
-    
-    # Create backup excluding backup folder
-    ssh_with_password "
-        cd $REMOTE_PATH
-        if [ -d '$BACKUP_FOLDER' ]; then
-            # Move backup folder temporarily
-            mv $BACKUP_FOLDER ${BACKUP_FOLDER}_temp
-        fi
-        
-        # Create backup of everything except backup folder
-        tar -czf $BACKUP_PATH/backup_$BACKUP_DATE.tar.gz --exclude='$BACKUP_FOLDER*' --exclude='*.log' .
-        
-        # Restore backup folder
-        if [ -d '${BACKUP_FOLDER}_temp' ]; then
-            mv ${BACKUP_FOLDER}_temp $BACKUP_FOLDER
-        fi
-        
-        echo 'Backup created successfully at $BACKUP_PATH/backup_$BACKUP_DATE.tar.gz'
+
+    BACKUP_FILE="$BACKUP_ROOT/backup_$(date +%Y-%m-%d_%H%M%S).tar.gz"
+    run_remote "
+        set -e
+        mkdir -p '$BACKUP_ROOT'
+        chmod 700 '$BACKUP_ROOT'
+        tar -czf '$BACKUP_FILE' --exclude='./backup' --exclude='*.log' -C '$REMOTE_PATH' .
+        tar -tzf '$BACKUP_FILE' | grep -qx './index.html'
+        ls -lh '$BACKUP_FILE'
     "
-    
-    print_success "Backup created: $BACKUP_PATH/backup_$BACKUP_DATE.tar.gz"
+
+    print_success "Backup saved and checked: $BACKUP_FILE"
 }
 
 # Function to deploy to server
@@ -158,7 +122,9 @@ deploy_to_server() {
     # MUST be transferred. Earlier versions of this script excluded *.js, which
     # silently broke production (nginx fell back to index.html, MIME error in
     # the browser). Keep these excludes scoped to obvious source/meta files only.
-    rsync_with_password -avz --delete \
+    rsync -avz --delete -e "ssh $SSH_OPTS" \
+        --exclude='/backup' \
+        --exclude='/.well-known' \
         --exclude='.git' \
         --exclude='node_modules' \
         --exclude='.env*' \
@@ -168,7 +134,7 @@ deploy_to_server() {
     print_success "Files uploaded to server"
     
     # Set proper permissions
-    ssh_with_password "
+    run_remote "
         cd $REMOTE_PATH
         chmod -R 755 .
         chown -R www-data:www-data .
@@ -183,7 +149,7 @@ verify_deployment() {
     print_status "Verifying deployment..."
     
     # Check if files exist on server
-    ssh_with_password "
+    run_remote "
         cd $REMOTE_PATH
         if [ -f 'index.html' ]; then
             echo 'index.html exists'
@@ -199,28 +165,36 @@ verify_deployment() {
         fi
     "
     
+    # Checking index.html alone is not enough: the JS bundle must really be served as JS
+    BUNDLE=$(grep -oE '/assets/index-[^"]+\.js' "$BUILD_FOLDER/index.html" | head -1)
+    CONTENT_TYPE=$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$SITE_URL$BUNDLE")
+    case "$CONTENT_TYPE" in
+        "200 "*javascript*) print_success "Live site serves $BUNDLE" ;;
+        *)
+            print_error "Live JS bundle is wrong ($CONTENT_TYPE). To roll back, on the server run:"
+            echo "  tar -xzf $BACKUP_FILE -C $REMOTE_PATH"
+            exit 1
+            ;;
+    esac
+
     print_success "Deployment verification completed"
 }
 
 # Function to show deployment summary
 show_summary() {
-    BACKUP_DATE=$(get_backup_date)
-    
     echo ""
     echo "=========================================="
     echo "           DEPLOYMENT SUMMARY"
     echo "=========================================="
     echo "Server: $SERVER"
     echo "Path: $REMOTE_PATH"
-    echo "Backup Date: $BACKUP_DATE"
-    echo "Backup Location: $REMOTE_PATH/$BACKUP_FOLDER/$BACKUP_DATE/"
+    echo "Backup: $BACKUP_FILE"
     echo "Deployment Time: $(date)"
     echo "=========================================="
     echo ""
     print_success "Deployment completed successfully!"
     echo ""
-    echo "You can access your site at: http://$SERVER"
-    echo "Or your domain if configured."
+    echo "You can access your site at: $SITE_URL"
 }
 
 # Main deployment function
@@ -247,6 +221,7 @@ main() {
 
 # Handle script interruption
 trap 'print_error "Deployment interrupted!"; exit 1' INT TERM
+trap close_connection EXIT
 
 # Run main function
 main "$@"
